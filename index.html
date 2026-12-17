@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Nothing can be sent anywhere: no outside scripts, no uploads, no network calls except loading this page's own files. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Photo Scrubber · remove, decode, encode</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Photo Scrubber</h1>
+      <p class="tagline">Strips everything from a photo by throwing the file away and rebuilding it from raw pixels. Runs entirely in this page; your photos are never uploaded.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <section class="always">
+        <h2>Always done</h2>
+        <ol>
+          <li><strong>Decode to raw pixels.</strong> The photo is drawn onto a blank canvas. Only colour values survive; every byte of EXIF, GPS, XMP, IPTC, ICC, MakerNotes, thumbnails, depth maps, motion-photo video, C2PA and appended data is left behind. Rotation is baked into the pixels and colours are converted to sRGB first, so it looks the same.</li>
+          <li><strong>Encode a fresh JPEG</strong> with the settings below.</li>
+          <li><strong>Rebuild the file</strong> block by block, keeping only what is needed to draw the image, so nothing an encoder adds can slip through.</li>
+          <li><strong>Random name</strong> on download: <code>12345_cleaned.jpg</code>.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Presets</h2>
+        <div id="presets" class="presets"></div>
+      </section>
+
+      <form id="options" class="options" autocomplete="off"></form>
+    </aside>
+
+    <section class="work">
+      <label id="drop" class="drop" for="file">
+        <input id="file" type="file" accept="image/jpeg,image/*" multiple>
+        <span class="drop-big">Drop JPGs here, click to choose, or paste</span>
+        <span class="drop-small">Several at once is fine. Other formats your browser can open (PNG, WebP, HEIC in Safari) work too and come out as JPEG.</span>
+      </label>
+
+      <div id="bulk" class="bulk" hidden>
+        <button id="downloadAll" class="btn primary" type="button">Download all</button>
+        <button id="clearAll" class="btn ghost" type="button">Clear all</button>
+      </div>
+
+      <div id="results" class="results"></div>
+
+      <section class="limits">
+        <h2>What no tool can strip</h2>
+        <ul>
+          <li><strong>What the photo shows:</strong> faces, reflections, street signs, screens, landmarks, distinctive objects.</li>
+          <li><strong>Invisible watermarks</strong> embedded in the pixels by some AI generators and platforms survive re-encoding. Heavy downscaling, cropping and rotation weaken some of them.</li>
+          <li><strong>Sensor fingerprint:</strong> the pixel options above degrade it. With enough original photos from the same camera, a determined forensic lab may still find a trace at light settings.</li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    JPEG encoding by <a href="https://github.com/mozilla/mozjpeg" rel="noreferrer">mozjpeg</a> via <a href="https://github.com/jamsinclair/jSquash" rel="noreferrer">jSquash</a> (WebAssembly, bundled here). Source: <a href="https://github.com/sunnq3/remove-decode-encode" rel="noreferrer">sunnq3/remove-decode-encode</a>.
+  </footer>
+</body>
+</html>
